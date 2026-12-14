@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
-import { Activity, Bell, Building2, ChevronDown, ChevronLeft, Globe2, LayoutDashboard, Menu, Monitor, Plus, Search, Settings, ShieldCheck, Users, Weight, X, UserRound, ClipboardList } from 'lucide-react'
+import { Activity, Building2, ChevronDown, ChevronLeft, Globe2, LayoutDashboard, Menu, Monitor, Plus, Search, Settings, ShieldCheck, Users, Weight, X, UserRound, ClipboardList } from 'lucide-react'
 
 type Company = { id: string; name: string; location: string }
 type Specialist = { id: string; name: string; email: string; companyId: string }
