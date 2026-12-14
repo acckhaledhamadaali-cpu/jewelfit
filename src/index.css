@@ -116,3 +116,34 @@ footer{display:flex;justify-content:space-between;gap:10px;color:#a0aeae;font-si
 @media(max-width:1050px){.sidebar{width:238px}.content{padding:27px 24px}.topbar{padding:0 24px}.metrics{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:780px){.sidebar{position:fixed;inset-block:0;inset-inline-start:0;width:270px;transform:translateX(110%);transition:transform .2s;box-shadow:0 10px 40px #183c4625}.app[dir=ltr] .sidebar{transform:translateX(-110%)}.sidebar.open{transform:translateX(0)}.close-menu,.menu-btn{display:grid!important}.brand .close-menu{margin-inline-start:auto}.scrim{display:block;position:fixed;inset:0;z-index:15;background:#183c4680;border:0}.menu-btn{display:grid}.topbar{height:62px;padding:0 15px}.content{padding:23px 16px}.hero{align-items:flex-start;flex-direction:column}.hero h1{font-size:22px}.hero-actions{width:100%}.hero-actions .btn{flex:1}.setup-grid{grid-template-columns:1fr 1fr}.admin-label{display:none}}
 @media(max-width:520px){.metrics{gap:9px}.metric{padding:13px;min-height:100px;grid-template-columns:32px 1fr;column-gap:8px}.metric-icon{width:32px;height:32px}.metric>span{font-size:9px}.metric>strong{font-size:21px}.setup-grid{grid-template-columns:1fr}.setup-card{min-height:120px}.top-actions{gap:8px}.language{padding:7px 9px}footer{flex-direction:column}.panel{padding:15px}.record>small{max-width:95px;text-align:end}}
+
+.auth-screen{min-height:100vh;background:radial-gradient(circle at 15% 12%,#e8f2ef 0,transparent 32%),#f3f7f6;display:grid;place-items:center;padding:28px 16px;position:relative;color:#294b54}
+.auth-language{position:absolute;top:22px;inset-inline-end:26px}
+.auth-language button{display:flex;align-items:center;gap:8px;border:1px solid #dce8e5;background:#fff;border-radius:8px;padding:9px 12px;color:#587178;font-size:11px}
+.auth-card{width:min(100%,440px);background:#fff;border:1px solid #e5eeeb;border-radius:17px;padding:34px;box-shadow:0 18px 55px #254c4710}
+.auth-brand{display:flex;align-items:center;gap:12px;padding-bottom:27px;border-bottom:1px solid #edf2f0}
+.auth-logo{width:46px;height:46px;display:grid;place-items:center;border-radius:13px;background:#e8f3f0;color:#347f77}
+.auth-brand b{display:block;font:700 21px Inter,sans-serif;color:#204650}
+.auth-brand span{display:block;font-size:10px;color:#8ca09f;margin-top:4px}
+.auth-heading{padding:25px 0 17px}
+.auth-heading h1,.auth-message h1{font-size:20px;margin:0 0 7px;color:#234650}
+.auth-heading p,.auth-message p{font-size:11px;line-height:1.9;color:#829698;margin:0}
+.auth-form{display:grid;gap:14px}
+.auth-form label{display:grid;gap:7px;font-size:11px;color:#567178}
+.auth-form input{height:43px;width:100%;border:1px solid #dfe9e6;border-radius:8px;padding:0 11px;background:#fff;color:#294b54;font:12px Inter,'IBM Plex Sans Arabic',sans-serif;outline:0}
+.auth-form input:focus{border-color:#76aaa0;box-shadow:0 0 0 3px #43877f18}
+.auth-form small{font-size:9px;color:#96a7a5}
+.auth-submit{width:100%;height:44px;border:1px solid #287d77;border-radius:8px;background:#287d77;color:#fff;display:flex;align-items:center;justify-content:center;gap:9px;font-size:12px;font-weight:600;margin-top:4px}
+.auth-submit:hover{background:#216b66}
+.auth-submit:disabled{opacity:.6;cursor:wait}
+.auth-error{border:1px solid #f0d9d7;background:#fff7f6;color:#a14f4a;border-radius:8px;padding:10px;font-size:10px}
+.auth-foot{display:flex;align-items:center;justify-content:center;gap:7px;color:#91a3a1;font-size:9px;border-top:1px solid #edf2f0;margin-top:23px;padding-top:17px}
+.auth-message{text-align:center;padding:28px 0 8px}
+.auth-message-icon{width:50px;height:50px;border-radius:14px;background:#eff6f3;color:#478777;display:grid;place-items:center;margin:0 auto 15px}
+.auth-message .auth-submit{margin-top:20px}
+.auth-copy{position:absolute;bottom:16px;color:#9aabaa;font-size:9px}
+.auth-center{display:grid;justify-items:center;gap:10px;text-align:center}
+.auth-center .auth-logo{margin-bottom:5px}
+.auth-center b{font:700 21px Inter,sans-serif}
+.auth-center span{font-size:11px;color:#8da09f}
+@media(max-width:520px){.auth-card{padding:25px 21px}.auth-language{top:14px;inset-inline-end:14px}.auth-copy{position:static;margin-top:18px}.auth-screen{align-content:center}}
