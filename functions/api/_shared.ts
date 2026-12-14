@@ -127,9 +127,19 @@ export async function requireAdmin(request: Request, env: Env): Promise<User | R
 }
 
 export async function writeAudit(env: Env, user: User, action: string, entityType: string, entityId: string): Promise<void> {
+  let companyId: string | null = null
+  if (entityType === 'company') {
+    companyId = entityId
+  } else if (entityType === 'device') {
+    const row = await env.DB.prepare('SELECT company_id FROM devices WHERE id = ? AND tenant_id = ?').bind(entityId, user.tenant_id).first<{ company_id: string }>()
+    companyId = row?.company_id ?? null
+  } else if (entityType === 'specialist') {
+    const row = await env.DB.prepare('SELECT company_id FROM specialists WHERE id = ? AND tenant_id = ?').bind(entityId, user.tenant_id).first<{ company_id: string }>()
+    companyId = row?.company_id ?? null
+  }
+  if (!companyId) return
   await env.DB.prepare(`
     INSERT INTO audit_log (id, company_id, actor_user_id, action, entity_type, entity_id, metadata_json)
-    SELECT ?, c.id, ?, ?, ?, ?, '{}'
-    FROM companies c WHERE c.tenant_id = ? ORDER BY c.created_at LIMIT 1
-  `).bind(id(), user.id, action, entityType, entityId, user.tenant_id).run()
+    VALUES (?, ?, ?, ?, ?, ?, '{}')
+  `).bind(id(), companyId, user.id, action, entityType, entityId).run()
 }
