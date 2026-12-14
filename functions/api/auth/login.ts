@@ -27,7 +27,9 @@ export const onRequestPost: PagesHandler = async ({ request, env }) => {
     return error('بيانات الدخول غير صحيحة.', 401)
   }
   await env.DB.prepare('DELETE FROM login_attempts WHERE email_key = ? AND ip_key = ?').bind(emailKey, ipKey).run()
-  await env.DB.prepare('DELETE FROM sessions WHERE expires_at <= datetime(\'now\')').run()\n  await env.DB.prepare('DELETE FROM login_attempts WHERE window_started_at < ?').bind(now - 86400).run()\n  const token = randomToken(), tokenHash = await sha256(token)
+  await env.DB.prepare('DELETE FROM sessions WHERE expires_at <= datetime(\'now\')').run()
+  await env.DB.prepare('DELETE FROM login_attempts WHERE window_started_at < ?').bind(now - 86400).run()
+  const token = randomToken(), tokenHash = await sha256(token)
   await env.DB.prepare("INSERT INTO sessions (id, user_id, token_hash, expires_at) VALUES (?, ?, ?, datetime('now', '+12 hours'))").bind(crypto.randomUUID(), user.id, tokenHash).run()
   return json({ user: { id: user.id, tenantId: user.tenant_id, specialistId: user.specialist_id, name: user.full_name, email: user.email, role: user.role } }, 200, { 'set-cookie': sessionCookie(token, 43200) })
 }
