@@ -1,4 +1,4 @@
-import { error, id, json, readJson, requireAdmin, type PagesHandler, type User, writeAudit } from './_shared'
+import { error, id, json, readJson, requireAdmin, type PagesHandler, writeAudit } from './_shared'
 
 interface CompanyBody { name?: string; location?: string }
 
