@@ -18,11 +18,7 @@
 - Pages Functions موجودة في مجلد `functions/` بجذر المشروع.
 
 ### إعداد قاعدة البيانات
-أنشئ قاعدة D1 باسم `jewelfit-db`، ثم من مجلد المشروع نفّذ:
-```bash
-npx wrangler d1 migrations apply jewelfit-db --remote
-```
-اربط D1 بمشروع Pages من Settings → Functions → D1 database bindings، واستخدم اسم المتغير `DB`.
+أنشئ قاعدة D1 باسم `jewelfit-db` من Cloudflare Dashboard → Workers & Pages → D1. افتح تبويب Console ونفّذ محتوى الملفين بالترتيب: `migrations/0001_initial.sql` ثم `migrations/0002_secure_workspace.sql`. بعد ذلك اربط القاعدة بمشروع Pages من Settings → Functions → D1 database bindings، واستخدم اسم المتغير `DB`. لا تنفّذ الترحيل مرتين.
 
 ### مفتاح التهيئة
 أضف Secret باسم `SETUP_TOKEN` في Pages → Settings → Variables and Secrets. استخدم قيمة عشوائية طويلة لا تقل عن 32 حرفاً. لا تضعها في GitHub أو ملفات الواجهة. بعد نجاح إنشاء المالك الأول، احذف هذا السر من إعدادات Pages.
