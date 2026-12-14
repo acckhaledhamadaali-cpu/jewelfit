@@ -30,7 +30,7 @@
 
 ### إعداد D1 على مشروع Pages الجديد
 بعد إنشاء مشروع Pages:
-1. افتح المشروع الجديد → Settings → Functions → D1 database bindings (قد يظهر القسم تحت Bindings).
+1. افتح المشروع الجديد → Settings → Bindings → Add → D1 database bindings.
 2. أضف قاعدة D1 الموجودة بالفعل `jewelfit-db` واجعل Variable name هو `DB`.
 3. أضف Secret باسم `SETUP_TOKEN` بقيمة عشوائية قوية لا تقل عن 32 حرفاً. لا تضعه في GitHub أو ملفات الواجهة.
 4. أعد نشر مشروع Pages بعد حفظ الربط والسر.
