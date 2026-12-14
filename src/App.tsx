@@ -1,127 +1,105 @@
-import { useMemo, useState } from 'react'
-import { Activity, Bell, CalendarDays, ChevronDown, ChevronLeft, ClipboardList, FileText, HeartPulse, LayoutDashboard, Menu, Plus, Search, Settings, ShieldCheck, Sparkles, UserRound, Users, Weight, X } from 'lucide-react'
+import { useEffect, useMemo, useState } from 'react'
+import { Activity, Bell, Building2, ChevronDown, ChevronLeft, Globe2, LayoutDashboard, Menu, Monitor, Plus, Search, Settings, ShieldCheck, Users, Weight, X, UserRound, ClipboardList } from 'lucide-react'
 
-type Client = {
-  id: string; name: string; phone: string; age: number; height: number
-  gender: 'أنثى' | 'ذكر'; lastVisit: string; measurements: number; status: 'نشط' | 'متابعة'
-}
+type Company = { id: string; name: string; location: string }
+type Specialist = { id: string; name: string; email: string }
+type Device = { id: string; name: string; model: string; companyId: string; specialistId: string }
+type Section = 'overview' | 'companies' | 'devices' | 'specialists' | 'settings'
+type Modal = 'company' | 'device' | 'specialist' | null
 
-const demoClients: Client[] = [
-  { id: 'JF-1001', name: 'عميلة تجريبية ١', phone: '05XXXXXXXX', age: 29, height: 165, gender: 'أنثى', lastVisit: 'اليوم', measurements: 4, status: 'نشط' },
-  { id: 'JF-1002', name: 'عميل تجريبي ٢', phone: '05XXXXXXXX', age: 35, height: 178, gender: 'ذكر', lastVisit: 'أمس', measurements: 2, status: 'متابعة' },
-  { id: 'JF-1003', name: 'عميلة تجريبية ٣', phone: '05XXXXXXXX', age: 24, height: 160, gender: 'أنثى', lastVisit: 'قبل ٣ أيام', measurements: 6, status: 'نشط' },
-  { id: 'JF-1004', name: 'عميل تجريبي ٤', phone: '05XXXXXXXX', age: 41, height: 172, gender: 'ذكر', lastVisit: 'قبل أسبوع', measurements: 3, status: 'متابعة' },
-]
-
-const navigation = [
-  { label: 'لوحة التحكم', icon: LayoutDashboard },
-  { label: 'العملاء', icon: Users },
-  { label: 'قياسات InBody', icon: Activity },
-  { label: 'التقارير', icon: FileText },
-]
+const copy = {
+  ar: {
+    subtitle:'إدارة مراكز القياس', overview:'نظرة عامة', companies:'الشركات والمراكز', devices:'الأجهزة', specialists:'الأخصائيون', settings:'الإعدادات',
+    workspace:'مساحة العمل', workspaceName:'مساحة الإدارة', secure:'الخصوصية والأمان', secureNote:'لا توجد بيانات عملاء في هذه النسخة',
+    heading:'إدارة منظومتك من مكان واحد', intro:'أضف الشركات، سجّل أجهزتها، وعيّن الأخصائي المسؤول عن كل جهاز.',
+    addCompany:'إضافة شركة', addDevice:'إضافة جهاز', addSpecialist:'إضافة أخصائي', totalCompanies:'الشركات', totalDevices:'الأجهزة', totalSpecialists:'الأخصائيون', assignments:'الأجهزة المعيّنة',
+    quickTitle:'إعداد المنظومة', quickIntro:'ابدأ بإضافة بيانات التشغيل الفعلية.', companiesTitle:'الشركات المسجلة', devicesTitle:'الأجهزة المسجلة', specialistsTitle:'الأخصائيون',
+    search:'ابحث بالاسم أو الموديل...', company:'الشركة', device:'الجهاز', model:'الموديل', specialist:'الأخصائي المسؤول', location:'الموقع', email:'البريد الإلكتروني',
+    noCompanies:'لا توجد شركات مضافة بعد', noDevices:'لا توجد أجهزة مسجلة بعد', noSpecialists:'لا يوجد أخصائيون مضافون بعد', emptyHint:'ابدأ بإضافة أول سجل فعلي لتظهر بياناته هنا.',
+    createCompany:'شركة جديدة', createDevice:'تسجيل جهاز', createSpecialist:'إضافة أخصائي جديد', name:'الاسم', cancel:'إلغاء', save:'إضافة', choose:'اختر', required:'هذا الحقل مطلوب',
+    companyName:'اسم الشركة أو المركز', city:'المدينة / الفرع', deviceName:'اسم تعريفي للجهاز', deviceModel:'طراز الجهاز', specialistName:'اسم الأخصائي', emailPlaceholder:'name@example.com',
+    language:'اللغة', arabic:'العربية', english:'English', noAssignment:'غير معيّن', assigned:'مُعيّن', unassigned:'غير معيّن',
+    overviewHint:'لن تظهر إحصائيات أو أرقام حتى تُسجّل بيانات فعلية.', systemStatus:'حالة النظام', frontendOnly:'واجهة أولية — لم يتم ربط قاعدة البيانات بعد',
+    footer:'JewelFit · إدارة مراكز القياس', noCustomerData:'لا توجد بيانات عملاء أو قياسات تجريبية. بيانات الشركات والأجهزة والأخصائيين التي تضيفها هنا مؤقتة في هذه المرحلة.',
+    duplicate:'يوجد سجل بهذا الاسم بالفعل.', saved:'تمت الإضافة إلى الجلسة الحالية فقط.', filterAll:'كل الشركات', unassignedDevices:'أجهزة دون أخصائي'
+  },
+  en: {
+    subtitle:'Measurement Center Management', overview:'Overview', companies:'Companies & Centers', devices:'Devices', specialists:'Specialists', settings:'Settings',
+    workspace:'Workspace', workspaceName:'Admin workspace', secure:'Privacy & security', secureNote:'No client data in this version',
+    heading:'Manage your operation in one place', intro:'Add companies, register their devices, and assign a specialist to each device.',
+    addCompany:'Add company', addDevice:'Add device', addSpecialist:'Add specialist', totalCompanies:'Companies', totalDevices:'Devices', totalSpecialists:'Specialists', assignments:'Assigned devices',
+    quickTitle:'Set up your workspace', quickIntro:'Start by adding your real operational records.', companiesTitle:'Registered companies', devicesTitle:'Registered devices', specialistsTitle:'Specialists',
+    search:'Search by name or model...', company:'Company', device:'Device', model:'Model', specialist:'Assigned specialist', location:'Location', email:'Email',
+    noCompanies:'No companies added yet', noDevices:'No devices registered yet', noSpecialists:'No specialists added yet', emptyHint:'Add your first real record to see it listed here.',
+    createCompany:'New company', createDevice:'Register device', createSpecialist:'Add a specialist', name:'Name', cancel:'Cancel', save:'Add', choose:'Select',
+    required:'This field is required', companyName:'Company or center name', city:'City / branch', deviceName:'Device display name', deviceModel:'Device model', specialistName:'Specialist name', emailPlaceholder:'name@example.com',
+    language:'Language', arabic:'العربية', english:'English', noAssignment:'Not assigned', assigned:'Assigned', unassigned:'Unassigned',
+    overviewHint:'No metrics will appear until real records are entered.', systemStatus:'System status', frontendOnly:'Initial interface — database not connected yet',
+    footer:'JewelFit · Measurement Center Management', noCustomerData:'No sample clients or measurements. Companies, devices, and specialists you add here are temporary at this stage.',
+    duplicate:'A record with this name already exists.', saved:'Added to the current session only.', filterAll:'All companies', unassignedDevices:'Devices without a specialist'
+  }
+} as const
 
 export default function App() {
-  const [clients, setClients] = useState(demoClients)
-  const [query, setQuery] = useState('')
-  const [activeNav, setActiveNav] = useState('لوحة التحكم')
-  const [showAdd, setShowAdd] = useState(false)
-  const [showSession, setShowSession] = useState(false)
-  const [selected, setSelected] = useState<Client | null>(null)
-  const [mobileMenu, setMobileMenu] = useState(false)
-  const [form, setForm] = useState({ name: '', phone: '', age: '', height: '', gender: 'أنثى' as Client['gender'] })
+  const [lang,setLang] = useState<'ar'|'en'>('ar')
+  const t = copy[lang]
+  const rtl = lang === 'ar'
+  const [section,setSection] = useState<Section>('overview')
+  const [modal,setModal] = useState<Modal>(null)
+  const [mobileOpen,setMobileOpen] = useState(false)
+  const [query,setQuery] = useState('')
+  const [companies,setCompanies] = useState<Company[]>([])
+  const [specialists,setSpecialists] = useState<Specialist[]>([])
+  const [devices,setDevices] = useState<Device[]>([])
+  const [notice,setNotice] = useState('')
+  const [form,setForm] = useState({name:'',location:'',model:'',companyId:'',specialistId:'',email:''})
 
-  const filtered = useMemo(() => clients.filter(c => (c.name + c.id + c.phone).toLowerCase().includes(query.toLowerCase())), [clients, query])
-  const stats = [
-    { title: 'إجمالي العملاء', value: '١٢٨', note: '+١٢ هذا الشهر', icon: Users, tone: 'blue' },
-    { title: 'قياسات هذا الشهر', value: '٨٦', note: '+٨٫٤٪ عن الشهر السابق', icon: Activity, tone: 'teal' },
-    { title: 'جلسات اليوم', value: '٠٧', note: '٣ مواعيد قادمة', icon: CalendarDays, tone: 'gold' },
-    { title: 'تقارير بانتظار المراجعة', value: '٠٣', note: 'تحتاج اعتماد الأخصائي', icon: ClipboardList, tone: 'violet' },
-  ]
-
-  function saveClient(event: React.FormEvent<HTMLFormElement>) {
-    event.preventDefault()
-    const next: Client = {
-      id: 'JF-' + String(1001 + clients.length), name: form.name.trim(),
-      phone: form.phone.trim() || 'غير مسجل', age: Number(form.age), height: Number(form.height),
-      gender: form.gender, lastVisit: 'لم يزر المركز بعد', measurements: 0, status: 'نشط',
-    }
-    setClients(current => [next, ...current])
-    setForm({ name: '', phone: '', age: '', height: '', gender: 'أنثى' })
-    setShowAdd(false)
+  useEffect(()=>{ document.documentElement.lang=lang; document.documentElement.dir=rtl?'rtl':'ltr'; document.title='JewelFit | '+(rtl?'إدارة مراكز القياس':'Center Management') },[lang,rtl])
+  const filteredDevices=useMemo(()=>devices.filter(d=>(d.name+' '+d.model).toLowerCase().includes(query.toLowerCase())),[devices,query])
+  const nav=[['overview',LayoutDashboard,t.overview],['companies',Building2,t.companies],['devices',Monitor,t.devices],['specialists',Users,t.specialists],['settings',Settings,t.settings]] as const
+  function openModal(kind:Modal){setForm({name:'',location:'',model:'',companyId:'',specialistId:'',email:''});setNotice('');setModal(kind)}
+  function save(event:React.FormEvent){event.preventDefault();const name=form.name.trim();if(!name)return
+    if(modal==='company'){if(companies.some(x=>x.name.toLowerCase()===name.toLowerCase())){setNotice(t.duplicate);return}setCompanies(v=>[...v,{id:crypto.randomUUID(),name,location:form.location.trim()}])}
+    if(modal==='specialist'){if(specialists.some(x=>x.email.toLowerCase()===form.email.trim().toLowerCase()&&form.email.trim())){setNotice(t.duplicate);return}setSpecialists(v=>[...v,{id:crypto.randomUUID(),name,email:form.email.trim()}])}
+    if(modal==='device'){if(!form.companyId){setNotice(t.required);return}setDevices(v=>[...v,{id:crypto.randomUUID(),name,model:form.model.trim(),companyId:form.companyId,specialistId:form.specialistId}])}
+    setModal(null);setNotice(t.saved)
   }
-
-  return <div className="app-shell">
-    <aside className={'sidebar ' + (mobileMenu ? 'sidebar-open' : '')}>
-      <div className="brand">
-        <div className="brand-mark"><HeartPulse size={23} /></div>
-        <div><strong>JewelFit</strong><span>إدارة المركز بذكاء</span></div>
-        <button className="icon-button mobile-close" onClick={() => setMobileMenu(false)} aria-label="إغلاق القائمة"><X size={19} /></button>
-      </div>
-      <div className="workspace"><div className="workspace-avatar">ج</div><div><b>جوهرة الرشاقة</b><span>المركز الرئيسي · حفر الباطن</span></div><ChevronDown size={16} /></div>
-      <div className="nav-caption">القائمة الرئيسية</div>
-      <nav>{navigation.map(item => {
-        const Icon = item.icon
-        return <button key={item.label} className={'nav-item ' + (activeNav === item.label ? 'active' : '')} onClick={() => { setActiveNav(item.label); setMobileMenu(false) }}>
-          <Icon size={19} /><span>{item.label}</span>{item.label === 'التقارير' && <span className="nav-count">3</span>}
-        </button>
-      })}</nav>
-      <div className="nav-caption secondary-caption">الإدارة</div>
-      <button className="nav-item" onClick={() => setActiveNav('الإعدادات')}><Settings size={19} /><span>الإعدادات</span></button>
-      <button className="nav-item" onClick={() => setActiveNav('المساعدة')}><ShieldCheck size={19} /><span>الخصوصية والأمان</span></button>
-      <div className="sidebar-bottom">
-        <div className="security-card"><ShieldCheck size={19} /><div><b>الخصوصية أولويتنا</b><span>بيانات العملاء محمية</span></div></div>
-        <div className="profile"><div className="profile-avatar">م</div><div><b>مدير المركز</b><span>مسؤول النظام</span></div><ChevronDown size={16} /></div>
-      </div>
+  const companyName=(id:string)=>companies.find(c=>c.id===id)?.name||'—'
+  const specialistName=(id:string)=>specialists.find(s=>s.id===id)?.name||t.noAssignment
+  const empty=(title:string)=><div className="empty"><div className="empty-icon"><ClipboardList size={23}/></div><b>{title}</b><span>{t.emptyHint}</span></div>
+  return <div className="app" dir={rtl?'rtl':'ltr'}>
+    <aside className={'sidebar '+(mobileOpen?'open':'')}>
+      <div className="brand"><div className="brand-mark"><Activity size={22}/></div><div><b>JewelFit</b><span>{t.subtitle}</span></div><button className="icon-btn close-menu" onClick={()=>setMobileOpen(false)}><X size={18}/></button></div>
+      <div className="workspace"><div className="workspace-symbol"><Building2 size={18}/></div><div><small>{t.workspace}</small><b>{t.workspaceName}</b></div><ChevronDown size={15}/></div>
+      <div className="nav-label">{t.overview}</div>
+      <nav>{nav.map(([id,Icon,label])=><button key={id} className={'nav-link '+(section===id?'selected':'')} onClick={()=>{setSection(id);setMobileOpen(false)}}><Icon size={18}/><span>{label}</span><ChevronLeft className="nav-arrow" size={15}/></button>)}</nav>
+      <div className="sidebar-bottom"><div className="security"><ShieldCheck size={19}/><div><b>{t.secure}</b><span>{t.secureNote}</span></div></div><div className="sidebar-foot">JewelFit · v0.2</div></div>
     </aside>
-    {mobileMenu && <button className="mobile-backdrop" onClick={() => setMobileMenu(false)} aria-label="إغلاق القائمة" />}
-
-    <main className="main-area">
-      <header className="topbar">
-        <div className="topbar-start"><button className="icon-button mobile-menu-button" onClick={() => setMobileMenu(true)} aria-label="فتح القائمة"><Menu size={21} /></button><div className="breadcrumb">الرئيسية <ChevronLeft size={14} /> <b>{activeNav}</b></div></div>
-        <div className="topbar-actions"><span className="today-label"><CalendarDays size={16} /> الأحد، ١٤ ديسمبر ٢٠٢٦</span><button className="icon-button notification-button" aria-label="الإشعارات"><Bell size={19} /><i /></button><div className="top-avatar">م</div></div>
-      </header>
-
-      <div className="page-content">
-        <div className="welcome-row">
-          <div><div className="eyebrow"><Sparkles size={15} /> مركزك في صورة أوضح</div><h1>صباح الخير، مدير المركز</h1><p>إليك ملخص أداء المركز ونشاط العملاء.</p></div>
-          <button className="primary-button" onClick={() => setShowAdd(true)}><Plus size={18} /> إضافة عميل جديد</button>
-        </div>
-        <div className="demo-notice"><span className="demo-dot" /><b>نسخة تجريبية</b><span>الأسماء والأرقام المعروضة بيانات افتراضية لا تمثل عملاء حقيقيين.</span></div>
-
-        <section className="stats-grid">{stats.map(stat => {
-          const Icon = stat.icon
-          return <article className="stat-card" key={stat.title}><div className={'stat-icon ' + stat.tone}><Icon size={20} /></div><span className="stat-title">{stat.title}</span><div className="stat-value">{stat.value}</div><div className="stat-change">{stat.note}</div></article>
-        })}</section>
-
-        <section className="content-grid">
-          <div className="panel clients-panel">
-            <div className="panel-heading"><div><h2>العملاء</h2><p>متابعة ملفات العملاء وقياساتهم</p></div><button className="text-button" onClick={() => setActiveNav('العملاء')}>عرض الكل <ChevronLeft size={16} /></button></div>
-            <div className="table-toolbar"><div className="search-box"><Search size={17} /><input value={query} onChange={e => setQuery(e.target.value)} placeholder="ابحث بالاسم أو رقم الملف..." /></div><button className="filter-button"><span>كل الحالات</span><ChevronDown size={15} /></button></div>
-            <div className="table-wrap"><table><thead><tr><th>العميل</th><th>آخر زيارة</th><th>عدد القياسات</th><th>الحالة</th><th></th></tr></thead><tbody>
-              {filtered.map(client => <tr key={client.id}><td><div className="client-cell"><div className="client-avatar">{client.name.slice(0, 1)}</div><div><b>{client.name}</b><span>{client.id}</span></div></div></td><td>{client.lastVisit}</td><td><span className="measure-count">{client.measurements} قياسات</span></td><td><span className={'status-pill ' + (client.status === 'نشط' ? 'status-active' : 'status-follow')}><i />{client.status}</span></td><td><button className="row-action" onClick={() => setSelected(client)}>فتح الملف <ChevronLeft size={14} /></button></td></tr>)}
-              {filtered.length === 0 && <tr><td colSpan={5} className="empty-state">لا توجد نتائج مطابقة للبحث.</td></tr>}
-            </tbody></table></div>
-          </div>
-
-          <div className="right-column">
-            <div className="panel quick-panel"><div className="panel-heading"><div><h2>إجراءات سريعة</h2><p>ابدأ المهمة مباشرة</p></div></div>
-              <button className="quick-action" onClick={() => setShowAdd(true)}><span className="quick-icon blue"><UserRound size={19} /></span><span><b>إضافة عميل</b><small>إنشاء ملف عميل جديد</small></span><ChevronLeft size={17} /></button>
-              <button className="quick-action" onClick={() => { setSelected(null); setShowSession(true) }}><span className="quick-icon teal"><Weight size={19} /></span><span><b>قياس InBody جديد</b><small>تسجيل جلسة قياس جديدة</small></span><ChevronLeft size={17} /></button>
-              <button className="quick-action" onClick={() => setActiveNav('التقارير')}><span className="quick-icon gold"><FileText size={19} /></span><span><b>مراجعة التقارير</b><small>التقارير بانتظار الاعتماد</small></span><ChevronLeft size={17} /></button>
-            </div>
-            <div className="integration-card"><div className="integration-head"><div className="masterfit-icon"><Activity size={19} /></div><span className="integration-status"><i /> قيد دراسة الربط</span></div><h3>تكامل InBody K3B</h3><p>نجهّز مساراً آمناً لاستقبال تفاصيل القياسات من منصة Masterfit بعد التحقق من واجهة التكامل المتاحة.</p><div className="integration-foot"><span>Masterfit</span><span>لم يتم الربط بعد</span></div></div>
-          </div>
-        </section>
-        <footer className="footer"><span>JewelFit © 2026</span><span>نموذج أولي — لا يحتوي على بيانات حقيقية</span></footer>
+    {mobileOpen&&<button className="scrim" onClick={()=>setMobileOpen(false)} aria-label="Close navigation"/>}
+    <main className="main">
+      <header className="topbar"><div className="top-start"><button className="icon-btn menu-btn" onClick={()=>setMobileOpen(true)}><Menu size={20}/></button><div className="crumb">JewelFit <ChevronLeft size={14}/><b>{nav.find(x=>x[0]===section)?.[2]}</b></div></div><div className="top-actions"><button className="language" onClick={()=>setLang(rtl?'en':'ar')}><Globe2 size={16}/>{rtl?'English':'العربية'}</button><span className="admin-label">{t.workspaceName}</span></div></header>
+      <div className="content">
+        <section className="hero"><div><div className="eyebrow"><span/> JEWELFIT MANAGEMENT</div><h1>{section==='overview'?t.heading:nav.find(x=>x[0]===section)?.[2]}</h1><p>{section==='overview'?t.intro:t.quickIntro}</p></div><div className="hero-actions"><button className="btn btn-primary" onClick={()=>openModal('company')}><Plus size={17}/>{t.addCompany}</button><button className="btn btn-outline" onClick={()=>openModal('device')}><Plus size={17}/>{t.addDevice}</button></div></section>
+        {notice&&<div className="notice" role="status">{notice}<button onClick={()=>setNotice('')}><X size={15}/></button></div>}
+        {section==='overview'&&<><section className="metrics">
+          {[[Building2,t.totalCompanies,companies.length],[Monitor,t.totalDevices,devices.length],[Users,t.totalSpecialists,specialists.length],[Weight,t.assignments,devices.filter(d=>d.specialistId).length]].map(([Icon,label,value],i)=>{const I=Icon as typeof Building2;return <article className="metric" key={i}><div className={'metric-icon m'+i}><I size={19}/></div><span>{label as string}</span><strong>{value as number}</strong></article>})}
+        </section><div className="section-heading"><div><h2>{t.quickTitle}</h2><p>{t.quickIntro}</p></div></div><div className="setup-grid">
+          <button className="setup-card" onClick={()=>openModal('company')}><span className="setup-icon"><Building2 size={22}/></span><b>{t.addCompany}</b><small>{t.companiesTitle}</small><Plus size={18} className="setup-plus"/></button>
+          <button className="setup-card" onClick={()=>openModal('device')}><span className="setup-icon"><Monitor size={22}/></span><b>{t.addDevice}</b><small>{t.devicesTitle}</small><Plus size={18} className="setup-plus"/></button>
+          <button className="setup-card" onClick={()=>openModal('specialist')}><span className="setup-icon"><UserRound size={22}/></span><b>{t.addSpecialist}</b><small>{t.specialistsTitle}</small><Plus size={18} className="setup-plus"/></button>
+        </div><div className="empty-overview"><ShieldCheck size={19}/><div><b>{t.systemStatus}</b><span>{t.overviewHint}</span></div></div></>}
+        {section==='companies'&&<section className="panel"><div className="panel-head"><div><h2>{t.companiesTitle}</h2><p>{companies.length}</p></div><button className="btn btn-primary" onClick={()=>openModal('company')}><Plus size={16}/>{t.addCompany}</button></div>{companies.length? <div className="record-list">{companies.map(c=><div className="record" key={c.id}><div className="record-icon"><Building2 size={19}/></div><div className="record-main"><b>{c.name}</b><span>{c.location||'—'}</span></div><small>{devices.filter(d=>d.companyId===c.id).length} {t.devices}</small></div>)}</div>:empty(t.noCompanies)}</section>}
+        {section==='devices'&&<section className="panel"><div className="panel-head"><div><h2>{t.devicesTitle}</h2><p>{devices.length}</p></div><button className="btn btn-primary" onClick={()=>openModal('device')}><Plus size={16}/>{t.addDevice}</button></div><div className="search"><Search size={17}/><input value={query} onChange={e=>setQuery(e.target.value)} placeholder={t.search}/></div>{filteredDevices.length?<div className="record-list">{filteredDevices.map(d=><div className="record" key={d.id}><div className="record-icon"><Monitor size={19}/></div><div className="record-main"><b>{d.name}</b><span>{companyName(d.companyId)} · {d.model||'—'}</span></div><small>{specialistName(d.specialistId)}</small></div>)}</div>:empty(t.noDevices)}</section>}
+        {section==='specialists'&&<section className="panel"><div className="panel-head"><div><h2>{t.specialistsTitle}</h2><p>{specialists.length}</p></div><button className="btn btn-primary" onClick={()=>openModal('specialist')}><Plus size={16}/>{t.addSpecialist}</button></div>{specialists.length?<div className="record-list">{specialists.map(s=><div className="record" key={s.id}><div className="record-icon"><UserRound size={19}/></div><div className="record-main"><b>{s.name}</b><span>{s.email||'—'}</span></div><small>{devices.filter(d=>d.specialistId===s.id).length} {t.devices}</small></div>)}</div>:empty(t.noSpecialists)}</section>}
+        {section==='settings'&&<section className="panel settings-panel"><h2>{t.language}</h2><button className="language-setting" onClick={()=>setLang('ar')}>{t.arabic} {lang==='ar'?'✓':''}</button><button className="language-setting" onClick={()=>setLang('en')}>{t.english} {lang==='en'?'✓':''}</button><div className="empty-overview"><ShieldCheck size={19}/><div><b>{t.systemStatus}</b><span>{t.frontendOnly}</span></div></div></section>}
+        <footer>{t.footer}<span>{t.frontendOnly}</span></footer>
       </div>
     </main>
-
-    {showAdd && <div className="modal-backdrop" onClick={() => setShowAdd(false)}><section className="modal" onClick={e => e.stopPropagation()}><div className="modal-head"><div><h2>إضافة عميل جديد</h2><p>أدخل البيانات الأساسية لإنشاء الملف التجريبي.</p></div><button className="icon-button" onClick={() => setShowAdd(false)} aria-label="إغلاق"><X size={20} /></button></div>
-      <form onSubmit={saveClient}><label>اسم العميل<input required value={form.name} onChange={e => setForm({ ...form, name: e.target.value })} placeholder="الاسم الكامل" /></label><label>رقم الجوال<input value={form.phone} onChange={e => setForm({ ...form, phone: e.target.value })} placeholder="05xxxxxxxx" /></label><div className="form-row"><label>العمر<input required type="number" min="10" max="110" value={form.age} onChange={e => setForm({ ...form, age: e.target.value })} /></label><label>الطول (سم)<input required type="number" min="100" max="230" value={form.height} onChange={e => setForm({ ...form, height: e.target.value })} /></label></div><label>الجنس<select value={form.gender} onChange={e => setForm({ ...form, gender: e.target.value as Client['gender'] })}><option>أنثى</option><option>ذكر</option></select></label><div className="modal-actions"><button type="button" className="secondary-button" onClick={() => setShowAdd(false)}>إلغاء</button><button type="submit" className="primary-button">حفظ الملف التجريبي</button></div></form>
-    </section></div>}
-
-    {showSession && <div className="modal-backdrop" onClick={() => setShowSession(false)}><section className="modal" onClick={e => e.stopPropagation()}><div className="modal-head"><div><h2>قياس InBody جديد</h2><p>اختر العميل لعرض بياناته قبل الجلسة.</p></div><button className="icon-button" onClick={() => setShowSession(false)} aria-label="إغلاق"><X size={20} /></button></div><div className="notice-box"><ShieldCheck size={18} /><span>هذه شاشة تجريبية؛ لا ترسل بيانات إلى جهاز InBody أو Masterfit حتى الآن.</span></div><label>العميل<select value={selected?.id ?? ''} onChange={e => setSelected(clients.find(c => c.id === e.target.value) ?? null)}><option value="" disabled>اختر العميل</option>{clients.map(c => <option key={c.id} value={c.id}>{c.name} — {c.id}</option>)}</select></label>{selected && <div className="client-facts"><span>العمر: <b>{selected.age}</b></span><span>الطول: <b>{selected.height} سم</b></span><span>الجنس: <b>{selected.gender}</b></span></div>}<div className="modal-actions"><button className="secondary-button" onClick={() => setShowSession(false)}>إغلاق</button><button className="primary-button" disabled={!selected} onClick={() => { setShowSession(false); setActiveNav('قياسات InBody') }}>عرض جلسة تجريبية</button></div></section></div>}
-
-    {selected && !showSession && <div className="modal-backdrop" onClick={() => setSelected(null)}><section className="modal" onClick={e => e.stopPropagation()}><div className="modal-head"><div><h2>ملف {selected.name}</h2><p>{selected.id} · بيانات تجريبية</p></div><button className="icon-button" onClick={() => setSelected(null)} aria-label="إغلاق"><X size={20} /></button></div><div className="profile-details"><div><span>العمر</span><b>{selected.age} سنة</b></div><div><span>الطول</span><b>{selected.height} سم</b></div><div><span>الجنس</span><b>{selected.gender}</b></div><div><span>عدد القياسات</span><b>{selected.measurements}</b></div></div><div className="notice-box"><Activity size={18} /><span>سيظهر سجل القياسات التاريخي ونتائج InBody هنا بعد بناء قاعدة البيانات وربط مصدر القياسات.</span></div><div className="modal-actions"><button className="secondary-button" onClick={() => setSelected(null)}>إغلاق</button><button className="primary-button" onClick={() => setShowSession(true)}>قياس جديد</button></div></section></div>}
+    {modal&&<div className="modal-layer" onMouseDown={()=>setModal(null)}><section className="modal" onMouseDown={e=>e.stopPropagation()}><div className="modal-title"><div><h2>{modal==='company'?t.createCompany:modal==='device'?t.createDevice:t.createSpecialist}</h2><p>{t.required}</p></div><button className="icon-btn" onClick={()=>setModal(null)}><X size={19}/></button></div><form onSubmit={save}>
+      {modal==='company'&&<><label>{t.companyName}<input required autoFocus value={form.name} onChange={e=>setForm({...form,name:e.target.value})}/></label><label>{t.city}<input value={form.location} onChange={e=>setForm({...form,location:e.target.value})}/></label></>}
+      {modal==='specialist'&&<><label>{t.specialistName}<input required autoFocus value={form.name} onChange={e=>setForm({...form,name:e.target.value})}/></label><label>{t.email}<input type="email" placeholder={t.emailPlaceholder} value={form.email} onChange={e=>setForm({...form,email:e.target.value})}/></label></>}
+      {modal==='device'&&<><label>{t.deviceName}<input required autoFocus value={form.name} onChange={e=>setForm({...form,name:e.target.value})}/></label><label>{t.model}<input value={form.model} onChange={e=>setForm({...form,model:e.target.value})} placeholder="InBody K3B"/></label><label>{t.company}<select required value={form.companyId} onChange={e=>setForm({...form,companyId:e.target.value})}><option value="">{t.choose}</option>{companies.map(c=><option key={c.id} value={c.id}>{c.name}</option>)}</select></label><label>{t.specialist}<select value={form.specialistId} onChange={e=>setForm({...form,specialistId:e.target.value})}><option value="">{t.noAssignment}</option>{specialists.map(s=><option key={s.id} value={s.id}>{s.name}</option>)}</select></label></>}
+      {notice&&<p className="form-error">{notice}</p>}<div className="modal-actions"><button type="button" className="btn btn-outline" onClick={()=>setModal(null)}>{t.cancel}</button><button className="btn btn-primary" type="submit">{t.save}</button></div>
+    </form></section></div>}
   </div>
 }
