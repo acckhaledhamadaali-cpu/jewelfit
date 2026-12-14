@@ -60,3 +60,5 @@ CREATE INDEX idx_login_attempts_lock ON login_attempts(locked_until);
 
 CREATE UNIQUE INDEX idx_users_email_global ON users(email);
 CREATE INDEX idx_audit_actor ON audit_log(actor_user_id, created_at);
+
+CREATE UNIQUE INDEX idx_companies_tenant_name ON companies(tenant_id, name COLLATE NOCASE);
