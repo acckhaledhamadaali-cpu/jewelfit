@@ -13,27 +13,45 @@
 - يلزم إعداد D1 وSecrets في Cloudflare قبل عمل API. لا ترفع بيانات حقيقية أو تقارير صحية قبل استكمال اختبار الصلاحيات وربط الواجهة.
 - تكامل InBody K3B / Masterfit غير منفذ حتى التحقق من واجهة المورد الرسمية.
 
-## Cloudflare Pages
+## النشر على Cloudflare Pages (المسار المعتمد)
+
+> مهم: رابط `jewelfit.*.workers.dev` الحالي يشير إلى Worker منشور كملفات ثابتة فقط. هذا النشر لا يشغّل مجلد `functions/` ولا يقبل D1 bindings. لا تحاول ربط D1 بهذا الـ Worker.
+
+أنشئ مشروع **Cloudflare Pages جديداً** من مستودع GitHub نفسه:
+- Workers & Pages → Create application → Pages → Connect to Git.
+- Repository: `acckhaledhamadaali-cpu/jewelfit`
+- Production branch: `main`
+- Framework preset: `Vite`
+- Build command: `npm run build`
+- Build output directory: `dist`
+- Root directory: اتركه فارغاً (جذر المستودع).
+
+مجلد `functions/` موجود في جذر المستودع، لذلك ستتعرف Pages على API routes تلقائياً. ملف `public/_routes.json` يقيّد تشغيل Pages Functions على مسارات `/api/*) فقط.
+
+### إعداد D1 على مشروع Pages الجديد
+بعد إنشاء مشروع Pages:
+1. افتح المشروع الجديد → Settings → Functions → D1 database bindings (قد يظهر القسم تحت Bindings).
+2. أضف قاعدة D1 الموجودة بالفعل `jewelfit-db` واجعل Variable name هو `DB`.
+3. أضف Secret باسم `SETUP_TOKEN` بقيمة عشوائية قوية لا تقل عن 32 حرفاً. لا تضعه في GitHub أو ملفات الواجهة.
+4. أعد نشر مشروع Pages بعد حفظ الربط والسر.
+
+لا تنشئ قاعدة بيانات ثانية ولا تعِد تنفيذ ملفات SQL؛ قاعدة `jewelfit-db` الحالية وملفات الترحيل التي نفذتها هي المعتمدة.
+
+### التحقق والتهيئة الأولى
+- افتح `https://<pages-project>.pages.dev/api/health`.
+- `setup_required` تعني أن قاعدة البيانات متصلة والترحيلات مكتملة ويمكن إنشاء المالك الأول.
+- `database_not_configured` تعني أن D1 binding غير مربوط أو اسمه غير صحيح.
+- `migration_required` تعني أن الجداول المطلوبة غير موجودة أو أن الترحيل لم يكتمل.
+- بعد ظهور `setup_required)، افتح واجهة Pages وأنشئ حساب المالك باستخدام `SETUP_TOKEN).
+- بعد نجاح إنشاء المالك الأول، احذف Secret `SETUP_TOKEN` من إعدادات Pages.
+
+لا تحذف Worker القديم الآن؛ اتركه كما هو حتى نتأكد من عمل مشروع Pages الجديد واختبار الدخول وعمليات الحفظ.
+
+## إعدادات البناء
 - Framework preset: Vite
 - Build command: `npm run build`
 - Build output directory: `dist`
-- Pages Functions موجودة في مجلد `functions/` بجذر المشروع.
-
-### إعداد قاعدة البيانات
-أنشئ قاعدة D1 باسم `jewelfit-db` من Cloudflare Dashboard → Workers & Pages → D1. افتح تبويب Console ونفّذ محتوى الملفين بالترتيب: `migrations/0001_initial.sql` ثم `migrations/0002_secure_workspace.sql`. بعد ذلك اربط القاعدة بمشروع Pages من Settings → Functions → D1 database bindings، واستخدم اسم المتغير `DB`. لا تنفّذ الترحيل مرتين.
-
-### مفتاح التهيئة
-أضف Secret باسم `SETUP_TOKEN` في Pages → Settings → Variables and Secrets. استخدم قيمة عشوائية طويلة لا تقل عن 32 حرفاً. لا تضعها في GitHub أو ملفات الواجهة. بعد نجاح إنشاء المالك الأول، احذف هذا السر من إعدادات Pages.
-
-### نقاط API
-- `GET /api/health`
-- `POST /api/auth/setup` (مرة واحدة)
-- `POST /api/auth/login`
-- `GET /api/auth/me`
-- `POST /api/auth/logout`
-- `GET|POST /api/companies`
-- `GET|POST /api/devices`
-- `GET|POST /api/specialists`
+- Pages Functions source: `functions/` في جذر المستودع
 
 ## الأمان
 - كلمات المرور مشتقة باستخدام PBKDF2-HMAC-SHA256 مع salt فريد.
