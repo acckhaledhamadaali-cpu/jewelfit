@@ -20,7 +20,7 @@ const copy = {
     createCompany:'شركة جديدة', createDevice:'تسجيل جهاز', createSpecialist:'إضافة أخصائي جديد', name:'الاسم', cancel:'إلغاء', save:'إضافة', choose:'اختر', required:'هذا الحقل مطلوب',
     companyName:'اسم الشركة أو المركز', city:'المدينة / الفرع', deviceName:'اسم تعريفي للجهاز', deviceModel:'طراز الجهاز', specialistName:'اسم الأخصائي', emailPlaceholder:'name@example.com',
     language:'اللغة', arabic:'العربية', english:'English', noAssignment:'غير معيّن', assigned:'مُعيّن', unassigned:'غير معيّن',
-    overviewHint:'لن تظهر إحصائيات أو أرقام حتى تُسجّل بيانات فعلية.', logout:'تسجيل الخروج', loading:'جارٍ تحميل البيانات...', loadError:'تعذر تحميل البيانات من الخادم.', systemStatus:'حالة النظام', frontendOnly:'واجهة أولية — لم يتم ربط قاعدة البيانات بعد',
+    overviewHint:'لن تظهر إحصائيات أو أرقام حتى تُسجّل بيانات فعلية.', logout:'تسجيل الخروج', loading:'جارٍ تحميل البيانات...', loadError:'تعذر تحميل البيانات من الخادم.', systemStatus:'حالة النظام', frontendOnly:'يتطلب إعداد قاعدة D1 في Cloudflare قبل التشغيل',
     footer:'JewelFit · إدارة مراكز القياس', noCustomerData:'لا توجد بيانات عملاء أو قياسات تجريبية. بيانات الشركات والأجهزة والأخصائيين التي تضيفها هنا مؤقتة في هذه المرحلة.',
     duplicate:'يوجد سجل بهذا الاسم بالفعل.', saved:'تم حفظ البيانات بنجاح.', filterAll:'كل الشركات', unassignedDevices:'أجهزة دون أخصائي'
   },
@@ -35,7 +35,7 @@ const copy = {
     createCompany:'New company', createDevice:'Register device', createSpecialist:'Add a specialist', name:'Name', cancel:'Cancel', save:'Add', choose:'Select',
     required:'This field is required', companyName:'Company or center name', city:'City / branch', deviceName:'Device display name', deviceModel:'Device model', specialistName:'Specialist name', emailPlaceholder:'name@example.com',
     language:'Language', arabic:'العربية', english:'English', noAssignment:'Not assigned', assigned:'Assigned', unassigned:'Unassigned',
-    overviewHint:'No metrics will appear until real records are entered.', logout:'Sign out', loading:'Loading records...', loadError:'Could not load records from the server.', systemStatus:'System status', frontendOnly:'Initial interface — database not connected yet',
+    overviewHint:'No metrics will appear until real records are entered.', logout:'Sign out', loading:'Loading records...', loadError:'Could not load records from the server.', systemStatus:'System status', frontendOnly:'Cloudflare D1 setup is required before operation',
     footer:'JewelFit · Measurement Center Management', noCustomerData:'No sample clients or measurements. Companies, devices, and specialists you add here are temporary at this stage.',
     duplicate:'A record with this name already exists.', saved:'Saved successfully.', filterAll:'All companies', unassignedDevices:'Devices without a specialist'
   }
