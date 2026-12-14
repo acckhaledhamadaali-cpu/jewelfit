@@ -29,7 +29,7 @@ export const onRequestPost: PagesHandler = async ({ request, env }) => {
     if (!specialist) return error('الأخصائي يجب أن يكون تابعاً للشركة نفسها.', 422)
   }
   const deviceId = id()
-  const statements = [env.DB.prepare('INSERT INTO devices (id, tenant_id, company_id, device_name, model, manufacturer) VALUES (?, ?, ?, ?, ?, ?)').bind(deviceId, user.tenant_id, companyId, name, model, 'InBody')]
+  const statements = [env.DB.prepare('INSERT INTO devices (id, tenant_id, company_id, device_name, model, manufacturer) VALUES (?, ?, ?, ?, ?, ?)').bind(deviceId, user.tenant_id, companyId, name, model, null)]
   if (specialistId) statements.push(env.DB.prepare('INSERT INTO device_specialist_assignments (id, device_id, specialist_id, assigned_by) VALUES (?, ?, ?, ?)').bind(id(), deviceId, specialistId, user.id))
   try {
     await env.DB.batch(statements)
