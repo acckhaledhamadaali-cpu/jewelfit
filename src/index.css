@@ -147,3 +147,63 @@ footer{display:flex;justify-content:space-between;gap:10px;color:#a0aeae;font-si
 .auth-center b{font:700 21px Inter,sans-serif}
 .auth-center span{font-size:11px;color:#8da09f}
 @media(max-width:520px){.auth-card{padding:25px 21px}.auth-language{top:14px;inset-inline-end:14px}.auth-copy{position:static;margin-top:18px}.auth-screen{align-content:center}}
+
+
+/* UI UX Pro Max — JewelFit design-system refinement */
+:root {
+  --jf-bg: #f4f7f6; --jf-surface: #fff; --jf-surface-muted: #edf4f1;
+  --jf-text: #203f48; --jf-text-muted: #647d80; --jf-text-subtle: #829697;
+  --jf-primary: #287d77; --jf-primary-hover: #216b66; --jf-border: #dfe9e5;
+  --jf-focus: #43877f; --jf-radius-sm: 8px; --jf-radius-md: 12px; --jf-radius-lg: 16px;
+  --jf-shadow-card: 0 3px 14px rgba(32,63,72,.045); color-scheme: light;
+}
+body { background: var(--jf-bg); color: var(--jf-text); }
+button, input, select { font: inherit; }
+button { min-height: 40px; }
+:where(button,a,input,select,textarea):focus-visible { outline: 3px solid rgba(67,135,127,.34); outline-offset: 2px; }
+.nav-link { min-height: 46px; font-size: 13px; }
+.btn { min-height: 42px; font-size: 12px; border-radius: var(--jf-radius-sm); }
+.language, .icon-btn { min-height: 40px; }
+.hero h1 { font-size: clamp(22px,2vw,29px); line-height: 1.45; }
+.hero p, .section-heading p, .panel-head p { font-size: 13px; line-height: 1.75; color: var(--jf-text-muted); }
+.eyebrow { font-size: 10px; }
+.metric { border-radius: var(--jf-radius-md); box-shadow: var(--jf-shadow-card); }
+.metric>span { font-size: 12px; color: var(--jf-text-muted); }
+.metric>strong { font-size: 26px; }
+.setup-card { border-radius: var(--jf-radius-md); min-height: 150px; box-shadow: var(--jf-shadow-card); }
+.setup-card b { font-size: 14px; }
+.setup-card small { font-size: 12px; color: var(--jf-text-muted); }
+.panel { border-radius: var(--jf-radius-md); box-shadow: var(--jf-shadow-card); }
+.panel-head h2, .section-heading h2, .settings-panel h2 { font-size: 17px; }
+.record { min-height: 66px; }
+.record-main b { font-size: 13px; }
+.record-main span, .record>small { font-size: 12px; line-height: 1.6; }
+.empty b { font-size: 14px; }
+.empty span { font-size: 12px; line-height: 1.7; }
+.search { min-height: 44px; }
+.search input { font-size: 13px; }
+.modal { border-radius: var(--jf-radius-lg); }
+.modal-title h2 { font-size: 18px; }
+.modal label { font-size: 13px; }
+.modal input, .modal select { min-height: 44px; font-size: 14px; }
+.notice { font-size: 13px; }
+footer { font-size: 11px; }
+.auth-card { border-radius: var(--jf-radius-lg); }
+.auth-heading h1, .auth-message h1 { font-size: 22px; }
+.auth-heading p, .auth-message p { font-size: 13px; }
+.auth-form label { font-size: 13px; }
+.auth-form input { min-height: 46px; font-size: 14px; }
+.auth-submit { min-height: 48px; font-size: 13px; }
+.auth-foot { font-size: 11px; }
+@media (max-width:780px) {
+  .content { padding: 22px 16px; } .hero { gap: 16px; }
+  .hero-actions .btn { min-height: 46px; } .topbar { min-height: 64px; }
+}
+@media (max-width:520px) {
+  .metric { min-height: 106px; } .metric>span { font-size: 11px; }
+  .metric>strong { font-size: 23px; } .record { align-items: flex-start; }
+  .record>small { max-width: 112px; } .modal { padding: 20px; }
+}
+@media (prefers-reduced-motion:reduce) {
+  *,*::before,*::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+}
